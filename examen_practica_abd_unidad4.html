@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Examen de Práctica — Administración de Bases de Datos (Unidad 4)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #fff5f8;
+      --card: #ffffff;
+      --primary: #f48fb1;
+      --primary-dark: #e06d95;
+      --primary-soft: #fde4ec;
+      --accent: #f7a8b8;
+      --text: #4a3540;
+      --text-muted: #7d6270;
+      --border: #f8bbd0;
+      --ok-bg: #e8f5e9;
+      --ok-border: #66bb6a;
+      --ok-text: #2e7d32;
+      --bad-bg: #ffebee;
+      --bad-border: #ef5350;
+      --bad-text: #c62828;
+      --warn-bg: #fff8e1;
+      --warn-border: #ffca28;
+      --warn-text: #8d6e00;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 64px;
+      font-family: 'Quicksand', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #fff0f5 0%, #fff9fb 100%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+    }
+
+    header.hero {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 26px;
+      padding: 28px 30px;
+      box-shadow: 0 10px 28px rgba(244, 143, 177, 0.16);
+      margin-bottom: 24px;
+      text-align: center;
+    }
+
+    header.hero h1 {
+      margin: 0 0 8px;
+      font-size: 1.75rem;
+      color: #c24b77;
+    }
+
+    header.hero p {
+      margin: 0;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 12px;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 20px;
+      margin-bottom: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 6px 20px rgba(224, 109, 149, 0.14);
+    }
+
+    .progress-info {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #c24b77;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 20px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f7a8b8, #ec709b);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(236, 112, 155, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #f48fb1, #e05586);
+    }
+
+    .btn-secondary {
+      background: var(--primary-soft);
+      color: #b5426d;
+    }
+
+    .btn-secondary:hover {
+      background: #fbd0df;
+    }
+
+    .section-banner {
+      background: var(--primary-soft);
+      border-left: 6px solid var(--primary-dark);
+      border-radius: 18px;
+      padding: 14px 20px;
+      margin: 28px 0 16px;
+    }
+
+    .section-banner h2 {
+      margin: 0 0 4px;
+      font-size: 1.25rem;
+      color: #b5426d;
+    }
+
+    .section-banner p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .question-card {
+      background: var(--card);
+      border: 2px solid #fce4ec;
+      border-radius: 22px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(244, 143, 177, 0.09);
+      transition: border-color 0.2s ease;
+    }
+
+    .question-card.correct {
+      border-color: var(--ok-border);
+      background: #fbfffc;
+    }
+
+    .question-card.incorrect {
+      border-color: var(--bad-border);
+      background: #fffafa;
+    }
+
+    .question-card.open-reviewed {
+      border-color: var(--warn-border);
+      background: #fffdf5;
+    }
+
+    .q-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .q-num {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      min-width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .q-text {
+      font-weight: 700;
+      font-size: 1.03rem;
+      padding-top: 4px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .vf-options {
+      flex-direction: row;
+      gap: 14px;
+    }
+
+    label.option-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 16px;
+      border: 1.5px solid #f8bbd0;
+      border-radius: 16px;
+      cursor: pointer;
+      font-weight: 600;
+      background: #fffafd;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .vf-options label.option-item {
+      flex: 1;
+      justify-content: center;
+    }
+
+    label.option-item:hover {
+      background: #fde8f0;
+      border-color: var(--primary-dark);
+    }
+
+    input[type="radio"] {
+      accent-color: #e05586;
+      width: 17px;
+      height: 17px;
+      cursor: pointer;
+    }
+
+    textarea.open-input {
+      width: 100%;
+      min-height: 86px;
+      border: 1.5px solid #f8bbd0;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #fffafd;
+      resize: vertical;
+    }
+
+    textarea.open-input:focus {
+      outline: none;
+      border-color: var(--primary-dark);
+      background: #fff;
+    }
+
+    .feedback {
+      display: none;
+      margin-top: 12px;
+      padding: 11px 15px;
+      border-radius: 14px;
+      font-size: 0.93rem;
+      font-weight: 600;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.ok {
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+    }
+
+    .feedback.bad {
+      background: var(--bad-bg);
+      border: 1px solid var(--bad-border);
+      color: var(--bad-text);
+    }
+
+    .feedback.model-ans {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: #6b5300;
+    }
+
+    .self-check-box {
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: #8d6e00;
+    }
+
+    #score-panel {
+      display: none;
+      background: var(--card);
+      border: 3px solid var(--primary);
+      border-radius: 26px;
+      padding: 26px;
+      margin-top: 28px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(236, 112, 155, 0.22);
+    }
+
+    #score-panel.show {
+      display: block;
+    }
+
+    .score-big {
+      font-size: 2.3rem;
+      font-weight: 700;
+      color: #c24b77;
+      margin: 6px 0;
+    }
+
+    .score-sub {
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    code {
+      background: #fce4ec;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.9em;
+      color: #ad1457;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <h1>Examen de Práctica — Administración de Bases de Datos</h1>
+      <p>Temas 4.1 a 4.9 • 30 Reactivos (Opción Múltiple, Verdadero/Falso y Preguntas Abiertas)</p>
+    </header>
+
+    <div class="toolbar">
+      <div class="progress-info" id="progress-text">Respondidas: 0 / 30</div>
+      <div class="btn-group">
+        <button type="button" class="btn-secondary" onclick="resetQuiz()">Reiniciar examen</button>
+        <button type="button" class="btn-primary" onclick="gradeQuiz()">Calificar examen</button>
+      </div>
+    </div>
+
+    <form id="quiz-form">
+      <div class="section-banner">
+        <h2>Sección A: Opción Múltiple (Preguntas 1 – 20)</h2>
+        <p>Selecciona la respuesta correcta en cada reactivo.</p>
+      </div>
+      <div id="section-a"></div>
+
+      <div class="section-banner">
+        <h2>Sección B: Verdadero o Falso (Preguntas 21 – 25)</h2>
+        <p>Indica si cada afirmación es verdadera o falsa según los apuntes.</p>
+      </div>
+      <div id="section-b"></div>
+
+      <div class="section-banner">
+        <h2>Sección C: Preguntas Abiertas (Preguntas 26 – 30)</h2>
+        <p>Escribe tu respuesta y compárala con la respuesta modelo al calificar.</p>
+      </div>
+      <div id="section-c"></div>
+    </form>
+
+    <div id="score-panel">
+      <div>Resultado de tu práctica</div>
+      <div class="score-big" id="score-number">0 / 30</div>
+      <div class="score-sub" id="score-detail"></div>
+      <button type="button" class="btn-secondary" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">Subir al inicio</button>
+    </div>
+  </div>
+
+  <script>
+    const mcQuestions = [
+      {
+        num: 1,
+        q: "¿Qué elementos componen la tríada fundamental de la seguridad de la información?",
+        options: [
+          "a) Control, Identidad y Disponibilidad",
+          "b) Confidencialidad, Integridad y Disponibilidad",
+          "c) Cifrado, Inmutabilidad y Detección",
+          "d) Cumplimiento, Investigación y Defensa"
+        ],
+        answer: 1,
+        explanation: "La tríada de la seguridad de la información está formada por Confidencialidad, Integridad y Disponibilidad (CID)."
+      },
+      {
+        num: 2,
+        q: "Según los apuntes, ¿cuál es la causa más frecuente de problemas y pérdida de datos en una base de datos?",
+        options: [
+          "a) Fallas físicas en discos duros",
+          "b) Ataques de ransomware externos",
+          "c) Errores involuntarios de los usuarios",
+          "d) Fallas en los medios de comunicación"
+        ],
+        answer: 2,
+        explanation: "Los errores involuntarios de los usuarios al ingresar, modificar o eliminar datos son la causa más frecuente de problemas en una BD."
+      },
+      {
+        num: 3,
+        q: "¿Cuál es la principal diferencia entre un respaldo incremental y un respaldo diferencial respecto al archive bit?",
+        options: [
+          "a) El incremental deja el archive bit intacto y el diferencial lo desactiva.",
+          "b) Ambos desactivan el archive bit, pero el diferencial solo copia tablas del sistema.",
+          "c) El incremental desactiva el archive bit tras respaldar, mientras que el diferencial lo deja intacto.",
+          "d) Ninguno utiliza el archive bit; ambos dependen únicamente de la fecha del sistema."
+        ],
+        answer: 2,
+        explanation: "El respaldo incremental respalda archivos con archive bit activo y lo desactiva; el diferencial los respalda pero deja el archive bit intacto."
+      },
+      {
+        num: 4,
+        q: "En la estrategia de respaldo 3-2-1, ¿qué representa cada número?",
+        options: [
+          "a) 3 servidores en espejo, 2 copias incrementales y 1 disco de paridad.",
+          "b) 3 copias de los datos, en 2 medios diferentes y 1 copia fuera del sitio.",
+          "c) 3 días de retención, 2 respaldos completos por semana y 1 auditoría mensual.",
+          "d) 3 tipos de cifrado, 2 contraseñas maestras y 1 administrador responsable."
+        ],
+        answer: 1,
+        explanation: "La regla 3-2-1 consiste en mantener al menos 3 copias de los datos, en 2 medios distintos, con 1 copia fuera del sitio."
+      },
+      {
+        num: 5,
+        q: "¿Qué nivel de RAID ofrece distribución de bloques (striping) para máximo rendimiento, pero cuenta con cero tolerancia a fallos?",
+        options: [
+          "a) RAID 0",
+          "b) RAID 1",
+          "c) RAID 5",
+          "d) RAID 10"
+        ],
+        answer: 0,
+        explanation: "RAID 0 distribuye bloques entre discos sin redundancia; si falla un disco, se pierde la información."
+      },
+      {
+        num: 6,
+        q: "¿Cuántos discos pueden fallar simultáneamente sin pérdida de datos en una configuración RAID 6 (esquema P+Q)?",
+        options: [
+          "a) Ninguno",
+          "b) Hasta 1 disco",
+          "c) Hasta 2 discos",
+          "d) Hasta 3 discos"
+        ],
+        answer: 2,
+        explanation: "RAID 6 utiliza doble paridad distribuida (P+Q con códigos Reed-Solomon) y soporta el fallo de hasta 2 unidades."
+      },
+      {
+        num: 7,
+        q: "¿Cuál es la función del «servidor árbitro» en una arquitectura de espejeo (mirroring) de bases de datos?",
+        options: [
+          "a) Almacenar una tercera copia completa de respaldo en la nube.",
+          "b) Balancear las consultas SELECT entre el nodo primario y el secundario.",
+          "c) Determinar cuál de los dos servidores toma la propiedad de la base de datos ante un fallo, sin guardar copia de los datos.",
+          "d) Ejecutar los paquetes SSIS de limpieza nocturna."
+        ],
+        answer: 2,
+        explanation: "El servidor árbitro interviene para decidir cuál de los dos nodos asume el rol principal en caso de fallo, sin mantener copia de la BD."
+      },
+      {
+        num: 8,
+        q: "¿Qué característica distingue a la replicación síncrona frente a la asíncrona?",
+        options: [
+          "a) La síncrona copia los datos por lotes con cierto retraso y es más económica.",
+          "b) La síncrona actualiza simultáneamente al servidor principal y a los esclavos en tiempo real, permitiendo conmutación instantánea.",
+          "c) La asíncrona solo permite operaciones de lectura en el servidor maestro.",
+          "d) La síncrona no requiere conexión de red permanente entre nodos."
+        ],
+        answer: 1,
+        explanation: "La replicación síncrona copia los datos de forma simultánea al maestro y esclavos para conmutación por error instantánea."
+      },
+      {
+        num: 9,
+        q: "En los mecanismos de recuperación, ¿qué significa que la operación REDO debe ser idempotente?",
+        options: [
+          "a) Que solo puede ejecutarse una vez antes de borrar el archivo REDO LOG.",
+          "b) Que si se ejecuta varias veces produce exactamente el mismo resultado que si se ejecuta una sola vez.",
+          "c) Que deshace automáticamente todas las transacciones con COMMIT.",
+          "d) Que encripta los registros anteriores al último checkpoint."
+        ],
+        answer: 1,
+        explanation: "Idempotencia implica que ejecutar REDO múltiples veces genera el mismo estado final que ejecutarlo una única vez."
+      },
+      {
+        num: 10,
+        q: "¿Cuáles son los tres principios fundamentales del algoritmo de recuperación ARIES?",
+        options: [
+          "a) Striping, paridad distribuida y espejeo.",
+          "b) Carga inicial, desvío y eliminación de origen.",
+          "c) Write-Ahead Logging (WAL), repetir la historia con Redo y deshacer cambios no confirmados con Undo.",
+          "d) Detección de intrusiones, cifrado en reposo y mínimos privilegios."
+        ],
+        answer: 2,
+        explanation: "ARIES se sustenta en WAL (escribir primero en el log), Redo (repetir la historia hasta antes del fallo) y Undo (deshacer transacciones no comprometidas)."
+      },
+      {
+        num: 11,
+        q: "¿Qué tipo de recuperación se ejecuta después de un incidente mayor con pérdida masiva de almacenamiento donde se debe suspender toda transacción y restaurar la última copia de seguridad más el REDO LOG?",
+        options: [
+          "a) Recuperación normal",
+          "b) Recuperación en caliente",
+          "c) Recuperación en frío",
+          "d) Recuperación diferida parcial"
+        ],
+        answer: 2,
+        explanation: "La recuperación en frío ocurre tras una pérdida masiva de memoria/almacenamiento y exige restaurar el respaldo más reciente más el REDO LOG."
+      },
+      {
+        num: 12,
+        q: "¿Cuándo se considera que una migración de bases de datos es heterogénea?",
+        options: [
+          "a) Cuando se migra de un servidor local a una versión administrada en la nube del mismo motor.",
+          "b) Cuando las bases de datos de origen y destino utilizan diferentes tecnologías de bases de datos (o distintos modelos de datos).",
+          "c) Cuando se migran únicamente los datos históricos sin el esquema.",
+          "d) Cuando se realiza en paralelo utilizando exclusivamente comandos BACKUP y RESTORE."
+        ],
+        answer: 1,
+        explanation: "Una migración es heterogénea cuando origen y destino emplean tecnologías de BD distintas (bajo el mismo o diferente modelo de datos)."
+      },
+      {
+        num: 13,
+        q: "¿En qué fase de la migración se detiene toda actividad en la base de datos de origen, se verifica la sincronización completa y se crea un respaldo inicial en la base de datos de destino?",
+        options: [
+          "a) Fase 1: Carga inicial",
+          "b) Fase 2: Continuación de la migración",
+          "c) Fase 3: Desvío",
+          "d) Fase 4: Cambio"
+        ],
+        answer: 2,
+        explanation: "En la Fase 3 (Desvío) se dejan inactivos los sistemas de origen, se verifica la coherencia y se toma una copia de seguridad del destino."
+      },
+      {
+        num: 14,
+        q: "Durante una migración, ¿cómo se denomina el proceso que elimina atributos que ya no son necesarios porque pueden volver a calcularse?",
+        options: [
+          "a) Filtrado de datos",
+          "b) Enriquecimiento de datos",
+          "c) Reducción de datos",
+          "d) Correlación de datos"
+        ],
+        answer: 2,
+        explanation: "La reducción de datos quita atributos innecesarios o recalculables; el filtrado elimina registros/elementos obsoletos por completo."
+      },
+      {
+        num: 15,
+        q: "¿Qué significan las siglas SMART aplicadas a la definición de objetivos dentro de un SLA?",
+        options: [
+          "a) Seguros, Monitoreados, Automatizados, Rápidos y Trazables",
+          "b) Específicos, Medibles, Alcanzables, Relevantes y con Tiempo definido",
+          "c) Sistemáticos, Modulares, Auditables, Redundantes y Técnicos",
+          "d) Sincronizados, Mantenibles, Accesibles, Replicables y Tolerantes"
+        ],
+        answer: 1,
+        explanation: "SMART corresponde a Specific (Específicos), Measurable (Medibles), Achievable (Alcanzables), Relevant (Relevantes) y Time-bound (Tiempo definido)."
+      },
+      {
+        num: 16,
+        q: "Al instalar SQL Server por primera vez, ¿en qué estado se encuentra el servicio SQL Server Agent y dónde se configura su inicio automático?",
+        options: [
+          "a) Viene activo por defecto; se configura en el Registro de Windows.",
+          "b) Viene deshabilitado; se inicia y cambia a modo Automatic en SQL Server Configuration Manager.",
+          "c) Viene en pausa; se activa únicamente mediante comandos PowerShell remotos.",
+          "d) Viene deshabilitado; se activa automáticamente al crear la primera base de datos de usuario."
+        ],
+        answer: 1,
+        explanation: "SQL Server Agent no se habilita al instalar SQL Server; debe iniciarse y ponerse en modo Automatic desde SQL Server Configuration Manager."
+      },
+      {
+        num: 17,
+        q: "¿A partir de qué nivel de severidad se consideran errores críticos del sistema en SQL Server que requieren intervención del DBA mediante una alerta?",
+        options: [
+          "a) Severidad 10 o superior",
+          "b) Severidad 14 o superior",
+          "c) Severidad 16 o superior",
+          "d) Severidad 19 o superior"
+        ],
+        answer: 3,
+        explanation: "Los errores con nivel de severidad 19 o superior son errores fatales/severos que requieren intervención inmediata del DBA."
+      },
+      {
+        num: 18,
+        q: "¿Para qué sirve el registro NonAlertableErrors en SQL Server?",
+        options: [
+          "a) Para almacenar el historial de todos los trabajos fallidos del Agente.",
+          "b) Para listar los códigos de error (como el 1204 y 4002 por defecto) que no deben disparar alertas.",
+          "c) Para definir las extensiones de archivos prohibidas en Database Mail.",
+          "d) Para registrar los intentos de acceso no autorizados detectados por el IDS."
+        ],
+        answer: 1,
+        explanation: "NonAlertableErrors es la entrada del registro que define qué números de error (por defecto 1204 y 4002) no dispararán alertas."
+      },
+      {
+        num: 19,
+        q: "¿Qué herramienta de auditoría mencionada en los apuntes es gratuita y rastrea 20 métricas clave en tiempo real para SQL Server, Azure SQL y Amazon RDS?",
+        options: [
+          "a) IDEA de Grupo Cynthus",
+          "b) Foglight de Quest",
+          "c) Idera SQL Check",
+          "d) SolarWinds"
+        ],
+        answer: 2,
+        explanation: "Idera SQL Check es la herramienta gratuita que monitorea 20 métricas en tiempo real para SQL Server, Azure SQL Database y Amazon RDS."
+      },
+      {
+        num: 20,
+        q: "En el diagrama conceptual de auditoría (Tema 4.9), ¿qué diferencia a la fase de monitoreo continuo de las auditorías específicas?",
+        options: [
+          "a) El monitoreo continuo es preventivo mediante procedimientos automatizados, mientras que las auditorías específicas focalizan revisiones en operaciones de alto riesgo.",
+          "b) El monitoreo continuo solo lo hacen auditores externos y las específicas las hace el DBA cada hora.",
+          "c) El monitoreo continuo modifica registros contables y las auditorías específicas solo revisan el hardware.",
+          "d) No existe diferencia; ambos términos son sinónimos exactos."
+        ],
+        answer: 0,
+        explanation: "El monitoreo continuo tiene enfoque preventivo y automatizado; las auditorías específicas se enfocan en analizar operaciones de alto riesgo."
+      }
+    ];
+
+    const vfQuestions = [
+      {
+        num: 21,
+        q: "Los archivos de conservación de datos históricos forman parte fundamental de la estrategia de recuperación ante desastres en caso de caída del servidor de producción.",
+        answer: "F",
+        explanation: "Falso. Los datos históricos son copias estáticas creadas al margen de las copias de seguridad con fines legales o estadísticos, no para recuperación ante desastres."
+      },
+      {
+        num: 22,
+        q: "En SQL Server Agent, un paso configurado con el subsistema Transact-SQL (T-SQL) no utiliza proxies y siempre se ejecuta bajo el contexto de seguridad del propietario del trabajo.",
+        answer: "V",
+        explanation: "Verdadero. El subsistema T-SQL no soporta proxies y corre siempre en el contexto de seguridad del propietario del trabajo."
+      },
+      {
+        num: 23,
+        q: "Un Fail-safe operator (operador de seguridad) en SQL Server Agent actúa como último recurso para recibir notificaciones cuando fallan las demás vías de alertamiento.",
+        answer: "V",
+        explanation: "Verdadero. El operador de seguridad (Fail-safe operator) recibe las alertas cuando todas las demás notificaciones fallan (por ejemplo, caída del sistema de correo)."
+      },
+      {
+        num: 24,
+        q: "Durante el procedimiento de recuperación con REDO LOG, primero se aplica REDO desde el final del archivo hacia atrás y después UNDO desde el checkpoint hacia adelante.",
+        answer: "F",
+        explanation: "Falso. Es al revés: primero se ejecuta UNDO para transacciones sin COMMIT desde el final del archivo hacia atrás, y luego REDO para las que tienen COMMIT desde el checkpoint hacia adelante."
+      },
+      {
+        num: 25,
+        q: "El cumplimiento de una disponibilidad del 99.99% equivale a un promedio aproximado de 52 minutos de inactividad al año.",
+        answer: "V",
+        explanation: "Verdadero. Una disponibilidad del 99.99% corresponde a ~52 minutos fuera de servicio por año."
+      }
+    ];
+
+    const openQuestions = [
+      {
+        num: 26,
+        q: "Menciona las 5 fases de una migración de bases de datos en orden cronológico.",
+        model: "1) Carga inicial, 2) Continuación de la migración, 3) Desvío, 4) Cambio y 5) Eliminación de bases de datos de origen."
+      },
+      {
+        num: 27,
+        q: "Explica brevemente qué es el principio de mínimos privilegios y cómo ayuda a prevenir incidentes en la base de datos.",
+        model: "Consiste en otorgar a cada usuario únicamente los permisos estrictamente necesarios para desempeñar su trabajo y nada más, limitando tanto ataques internos/externos como errores accidentales de modificación o borrado."
+      },
+      {
+        num: 28,
+        q: "¿Qué ventaja ofrece el subsistema PowerShell frente al subsistema T-SQL al configurar pasos dentro de un trabajo de SQL Server Agent?",
+        model: "PowerShell permite conectarse y administrar sistemas remotos, superando la restricción del subsistema T-SQL que únicamente puede conectarse al servidor local de SQL."
+      },
+      {
+        num: 29,
+        q: "Menciona al menos 4 tipos de auditoría de bases de datos descritos en el Tema 4.9.",
+        model: "Cualquiera de estos: Auditoría de seguridad, de rendimiento, de integridad de datos, de configuración, de usuarios y transacciones, o de esquemas y datos."
+      },
+      {
+        num: 30,
+        q: "¿Por qué los apuntes recomiendan mantener al menos una copia de seguridad inmutable frente a amenazas modernas como el ransomware (ej. Ransom Hub)?",
+        model: "Porque los atacantes buscan cifrar o destruir tanto los datos productivos como los respaldos accesibles para exigir rescate; una copia inmutable no puede ser alterada ni eliminada por el malware, garantizando la restauración."
+      }
+    ];
+
+    function renderQuiz() {
+      const secA = document.getElementById("section-a");
+      mcQuestions.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.id = `card-${item.num}`;
+        card.innerHTML = `
+          <div class="q-header">
+            <span class="q-num">${item.num}</span>
+            <div class="q-text">${item.q}</div>
+          </div>
+          <div class="options">
+            ${item.options
+              .map(
+                (opt, idx) => `
+              <label class="option-item">
+                <input type="radio" name="q${item.num}" value="${idx}" onchange="updateProgress()" />
+                <span>${opt}</span>
+              </label>
+            `
+              )
+              .join("")}
+          </div>
+          <div class="feedback" id="fb-${item.num}"></div>
+        `;
+        secA.appendChild(card);
+      });
+
+      const secB = document.getElementById("section-b");
+      vfQuestions.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.id = `card-${item.num}`;
+        card.innerHTML = `
+          <div class="q-header">
+            <span class="q-num">${item.num}</span>
+            <div class="q-text">${item.q}</div>
+          </div>
+          <div class="options vf-options">
+            <label class="option-item">
+              <input type="radio" name="q${item.num}" value="V" onchange="updateProgress()" />
+              <span>Verdadero</span>
+            </label>
+            <label class="option-item">
+              <input type="radio" name="q${item.num}" value="F" onchange="updateProgress()" />
+              <span>Falso</span>
+            </label>
+          </div>
+          <div class="feedback" id="fb-${item.num}"></div>
+        `;
+        secB.appendChild(card);
+      });
+
+      const secC = document.getElementById("section-c");
+      openQuestions.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+        card.id = `card-${item.num}`;
+        card.innerHTML = `
+          <div class="q-header">
+            <span class="q-num">${item.num}</span>
+            <div class="q-text">${item.q}</div>
+          </div>
+          <textarea class="open-input" id="open-${item.num}" placeholder="Escribe aquí tu respuesta..." oninput="updateProgress()"></textarea>
+          <div class="feedback model-ans" id="fb-${item.num}"></div>
+        `;
+        secC.appendChild(card);
+      });
+    }
+
+    function updateProgress() {
+      let answered = 0;
+      for (let i = 1; i <= 25; i++) {
+        if (document.querySelector(`input[name="q${i}"]:checked`)) {
+          answered++;
+        }
+      }
+      for (let i = 26; i <= 30; i++) {
+        if (document.getElementById(`open-${i}`).value.trim().length > 0) {
+          answered++;
+        }
+      }
+      document.getElementById("progress-text").textContent = `Respondidas: ${answered} / 30`;
+    }
+
+    function gradeQuiz() {
+      let autoScore = 0;
+
+      mcQuestions.forEach((item) => {
+        const card = document.getElementById(`card-${item.num}`);
+        const fb = document.getElementById(`fb-${item.num}`);
+        const selected = document.querySelector(`input[name="q${item.num}"]:checked`);
+        card.classList.remove("correct", "incorrect");
+        fb.classList.remove("ok", "bad");
+
+        if (selected && Number(selected.value) === item.answer) {
+          autoScore++;
+          card.classList.add("correct");
+          fb.classList.add("ok", "show");
+          fb.innerHTML = `¡Correcto! ${item.explanation}`;
+        } else {
+          card.classList.add("incorrect");
+          fb.classList.add("bad", "show");
+          const chosenText = selected ? item.options[Number(selected.value)] : "Sin responder";
+          fb.innerHTML = `Incorrecto (elegiste: <em>${chosenText}</em>).<br><strong>Respuesta correcta:</strong> ${item.options[item.answer]}<br>${item.explanation}`;
+        }
+      });
+
+      vfQuestions.forEach((item) => {
+        const card = document.getElementById(`card-${item.num}`);
+        const fb = document.getElementById(`fb-${item.num}`);
+        const selected = document.querySelector(`input[name="q${item.num}"]:checked`);
+        card.classList.remove("correct", "incorrect");
+        fb.classList.remove("ok", "bad");
+
+        if (selected && selected.value === item.answer) {
+          autoScore++;
+          card.classList.add("correct");
+          fb.classList.add("ok", "show");
+          fb.innerHTML = `¡Correcto! ${item.explanation}`;
+        } else {
+          card.classList.add("incorrect");
+          fb.classList.add("bad", "show");
+          fb.innerHTML = `Incorrecto. ${item.explanation}`;
+        }
+      });
+
+      openQuestions.forEach((item) => {
+        const card = document.getElementById(`card-${item.num}`);
+        const fb = document.getElementById(`fb-${item.num}`);
+        card.classList.add("open-reviewed");
+        fb.classList.add("show");
+        fb.innerHTML = `
+          <strong>Respuesta modelo:</strong> ${item.model}
+          <div class="self-check-box">
+            <input type="checkbox" id="self-${item.num}" onchange="recalcTotal(${autoScore})" />
+            <label for="self-${item.num}">Marcar esta respuesta abierta como correcta (+1 punto)</label>
+          </div>
+        `;
+      });
+
+      recalcTotal(autoScore);
+      const panel = document.getElementById("score-panel");
+      panel.classList.add("show");
+      panel.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function recalcTotal(autoScore) {
+      let openScore = 0;
+      for (let i = 26; i <= 30; i++) {
+        const cb = document.getElementById(`self-${i}`);
+        if (cb && cb.checked) openScore++;
+      }
+      const total = autoScore + openScore;
+      const pct = Math.round((total / 30) * 100);
+      document.getElementById("score-number").textContent = `${total} / 30 (${pct}%)`;
+      document.getElementById("score-detail").textContent =
+        `Preguntas cerradas: ${autoScore}/25 • Preguntas abiertas autoevaluadas: ${openScore}/5`;
+    }
+
+    function resetQuiz() {
+      document.getElementById("quiz-form").reset();
+      for (let i = 1; i <= 30; i++) {
+        const card = document.getElementById(`card-${i}`);
+        const fb = document.getElementById(`fb-${i}`);
+        card.classList.remove("correct", "incorrect", "open-reviewed");
+        fb.classList.remove("show", "ok", "bad");
+        fb.innerHTML = "";
+      }
+      document.getElementById("score-panel").classList.remove("show");
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
